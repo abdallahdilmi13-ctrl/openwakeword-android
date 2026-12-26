@@ -186,7 +186,9 @@ class OpenWakeWord private constructor(
             } catch (e: Exception) {
                 Log.e(TAG, "Error in processing thread", e)
             } finally {
-                releaseAudioRecord()
+    isRunning = false
+    releaseAudioRecord()
+
             }
         }, "OpenWakeWord")
         processingThread?.start()
@@ -360,11 +362,12 @@ class OpenWakeWord private constructor(
     // ------------------------------------------------------------------
 
     private fun addToRawBuffer(frame: ShortArray) {
-        for (sample in frame) {
-            rawBuffer[rawWritePos] = sample.toFloat()
-            rawWritePos = (rawWritePos + 1) % rawBuffer.size
-        }
-        rawTotalWritten += frame.size
+    for (sample in frame) {
+        rawBuffer[rawWritePos] = sample.toFloat() / 32768.0f
+        rawWritePos = (rawWritePos + 1) % rawBuffer.size
+    }
+    rawTotalWritten += frame.size
+
     }
 
     private fun getLastNSamples(n: Int): FloatArray {
